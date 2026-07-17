@@ -1,0 +1,219 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wi-Fi QRコード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+  :root{
+    --steel:#1b1f24;
+    --steel-2:#2b3138;
+    --plate:#eceff1;
+    --signal:#f4c20d;
+    --signal-dim:#8a6f00;
+    --line:#3d444c;
+    --paper:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--steel);
+    color:var(--plate);
+    font-family:"Archivo","Helvetica Neue",-apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 20px 60px;
+  }
+  .wrap{max-width:880px;margin:0 auto}
+
+  .eyebrow{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--signal);
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::after{content:"";height:1px;flex:1;background:var(--line)}
+  h1{
+    font-weight:900;font-size:clamp(28px,5vw,44px);
+    letter-spacing:-.02em;margin:10px 0 6px;line-height:1.05;
+  }
+  .sub{color:#9aa4ae;font-size:14px;margin:0 0 26px;line-height:1.6}
+
+  .grid{display:grid;grid-template-columns:1fr 320px;gap:26px;align-items:start}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+
+  .panel{
+    background:var(--steel-2);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:22px;
+  }
+  label{
+    display:block;
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:#9aa4ae;margin:0 0 7px;
+  }
+  .field{margin-bottom:18px}
+  input[type=text],input[type=password],select{
+    width:100%;padding:11px 12px;
+    background:#171a1f;color:var(--plate);
+    border:1px solid var(--line);border-radius:3px;
+    font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:15px;
+    outline:none;
+  }
+  input:focus,select:focus{border-color:var(--signal);box-shadow:0 0 0 2px rgba(244,194,13,.25)}
+  .pw-row{display:flex;gap:8px}
+  .pw-row input{flex:1}
+  .ghost{
+    background:transparent;color:#9aa4ae;
+    border:1px solid var(--line);border-radius:3px;
+    font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;
+    padding:0 12px;cursor:pointer;
+  }
+  .ghost:hover{color:var(--signal);border-color:var(--signal)}
+  .check{display:flex;align-items:center;gap:9px;font-size:13px;color:#c3ccd4}
+  .check input{accent-color:var(--signal);width:16px;height:16px}
+
+  /* QR card */
+  .card{
+    background:var(--paper);color:#111;
+    border-radius:4px;padding:20px;
+    border-top:6px solid var(--signal);
+    text-align:center;
+  }
+  #qr{display:flex;justify-content:center;min-height:256px;align-items:center}
+  #qr img,#qr canvas{display:block}
+  .card .ssid{
+    font-family:"IBM Plex Mono",monospace;font-weight:600;
+    font-size:15px;margin-top:14px;word-break:break-all;color:#111;
+  }
+  .card .note{font-size:11px;color:#666;margin-top:4px;letter-spacing:.04em}
+  .empty{font-size:13px;color:#888;font-family:"IBM Plex Mono",monospace}
+
+  .print{
+    width:100%;margin-top:14px;padding:12px;
+    background:var(--signal);color:#1b1f24;border:none;border-radius:3px;
+    font-family:"Archivo",sans-serif;font-weight:700;font-size:14px;letter-spacing:.04em;
+    cursor:pointer;
+  }
+  .print:hover{background:#ffd42a}
+
+  .tips{
+    margin-top:26px;border-top:1px solid var(--line);padding-top:16px;
+    font-size:12.5px;color:#8b949d;line-height:1.8;
+  }
+  .tips b{color:#c3ccd4;font-weight:600}
+
+  @media print{
+    body{background:#fff;color:#000;padding:0}
+    .panel,.eyebrow,h1,.sub,.tips,.print{display:none!important}
+    .grid{display:block}
+    .card{border:1px solid #ccc;max-width:340px;margin:24px auto}
+  }
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Network Access</div>
+  <h1>Wi-Fi QRコード</h1>
+  <p class="sub">入力内容はこのブラウザの中だけで処理されます。カメラで読み取るだけで接続できます。</p>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="field">
+        <label for="ssid">SSID（ネットワーク名）</label>
+        <input type="text" id="ssid" placeholder="AMT-Office" autocomplete="off" spellcheck="false">
+      </div>
+
+      <div class="field">
+        <label for="enc">暗号化方式</label>
+        <select id="enc">
+          <option value="WPA">WPA / WPA2 / WPA3</option>
+          <option value="WEP">WEP</option>
+          <option value="nopass">なし（オープン）</option>
+        </select>
+      </div>
+
+      <div class="field" id="pwField">
+        <label for="pw">パスワード</label>
+        <div class="pw-row">
+          <input type="password" id="pw" autocomplete="off" spellcheck="false">
+          <button class="ghost" id="toggle" type="button">表示</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="check"><input type="checkbox" id="hidden"> ステルスSSID（非公開ネットワーク）</label>
+      </div>
+
+      <button class="print" id="printBtn">QRコードを印刷</button>
+    </div>
+
+    <div class="card">
+      <div id="qr"><span class="empty">SSIDを入力</span></div>
+      <div class="ssid" id="cardSsid"></div>
+      <div class="note" id="cardNote"></div>
+    </div>
+  </div>
+
+  <div class="tips">
+    <b>使い方：</b>iPhoneは標準カメラ、Androidは標準カメラまたは設定内のQRスキャナで読み取ります。<br>
+    <b>注意：</b>SSIDとパスワードは大文字小文字を区別します。ゲスト用SSIDを分けておくと、来客に社内LANを開放せずに済みます。
+  </div>
+</div>
+
+<script>
+(function(){
+  var ssid=document.getElementById('ssid'),
+      pw=document.getElementById('pw'),
+      enc=document.getElementById('enc'),
+      hid=document.getElementById('hidden'),
+      qrBox=document.getElementById('qr'),
+      cardSsid=document.getElementById('cardSsid'),
+      cardNote=document.getElementById('cardNote'),
+      pwField=document.getElementById('pwField'),
+      qr=null;
+
+  function esc(s){ return String(s).replace(/([\\;,:"])/g,'\\$1'); }
+
+  function payload(){
+    var t=enc.value;
+    var s='WIFI:T:'+t+';S:'+esc(ssid.value)+';';
+    if(t!=='nopass') s+='P:'+esc(pw.value)+';';
+    if(hid.checked) s+='H:true;';
+    return s+';';
+  }
+
+  function render(){
+    pwField.style.display = enc.value==='nopass' ? 'none' : 'block';
+    qrBox.innerHTML='';
+    if(!ssid.value.trim()){
+      qrBox.innerHTML='<span class="empty">SSIDを入力</span>';
+      cardSsid.textContent=''; cardNote.textContent='';
+      return;
+    }
+    if(typeof QRCode==='undefined'){
+      qrBox.innerHTML='<span class="empty">QRライブラリを読み込めません（ネット接続を確認）</span>';
+      return;
+    }
+    new QRCode(qrBox,{text:payload(),width:256,height:256,correctLevel:QRCode.CorrectLevel.M});
+    cardSsid.textContent=ssid.value;
+    cardNote.textContent = enc.value==='nopass' ? 'パスワードなし' : 'カメラをかざして接続';
+  }
+
+  ['input','change'].forEach(function(ev){
+    [ssid,pw,enc,hid].forEach(function(el){ el.addEventListener(ev,render); });
+  });
+
+  document.getElementById('toggle').addEventListener('click',function(){
+    var show = pw.type==='password';
+    pw.type = show ? 'text' : 'password';
+    this.textContent = show ? '隠す' : '表示';
+  });
+
+  document.getElementById('printBtn').addEventListener('click',function(){ window.print(); });
+
+  render();
+})();
+</script>
